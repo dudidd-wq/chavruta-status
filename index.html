@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#76283a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="חברותא — סטטוס">
+  <meta name="application-name" content="חברותא — סטטוס">
+  <meta name="description" content="לוח בקרה לפרויקט חברותא: מה רץ עכשיו, מה בוצע ומה מחכה להחלטה.">
+  <title>חברותא — סטטוס</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <style>
+    :root {
+      --paper: #faf7f0;
+      --card: #fffdf8;
+      --ink: #2a1c1a;
+      --muted: #6b5a56;
+      --line: #e4d9ce;
+      --burgundy: #76283a;
+      --ok: #2d6a4f;
+      --warn: #8a5a12;
+      --danger: #9b1c1c;
+      --accent: #76283a;
+      --safe: env(safe-area-inset-bottom, 0px);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, "Noto Sans Hebrew", sans-serif;
+      line-height: 1.55;
+      font-size: 16px;
+      padding-bottom: calc(24px + var(--safe));
+    }
+    header.app {
+      position: sticky; top: 0; z-index: 5;
+      background: color-mix(in srgb, var(--paper) 92%, white);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
+    }
+    header.app .row { display: flex; align-items: center; gap: 12px; }
+    header.app img.logo { width: 40px; height: 40px; border-radius: 10px; flex: none; }
+    header.app h1 { font-size: 1.15rem; margin: 0; font-weight: 700; }
+    header.app .sub { color: var(--muted); font-size: .85rem; margin: 2px 0 0; }
+    header.app button {
+      margin-inline-start: auto;
+      background: var(--burgundy); color: #fff; border: 0;
+      border-radius: 999px; padding: 8px 14px; font: inherit; font-weight: 600;
+      min-height: 40px; cursor: pointer;
+    }
+    header.app button:disabled { opacity: .6; }
+    main { max-width: 42rem; margin: 0 auto; padding: 16px; }
+    section { margin: 0 0 1.75rem; }
+    section h2 {
+      font-size: 1.05rem; margin: 0 0 .7rem; padding-bottom: .35rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .caption { color: var(--muted); font-size: .85rem; margin: 0 0 .7rem; }
+    .metrics {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.25rem;
+    }
+    .metric, .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .metric .v { font-size: 1.35rem; font-weight: 700; letter-spacing: -.02em; }
+    .metric .l { font-size: .82rem; font-weight: 600; margin-top: 2px; }
+    .metric .d { font-size: .78rem; color: var(--muted); }
+    .metric.danger .v, .tone-danger { color: var(--danger); }
+    .metric.warn .v, .tone-warn { color: var(--warn); }
+    .metric.ok .v, .tone-ok { color: var(--ok); }
+    .pill {
+      display: inline-block; font-size: .75rem; font-weight: 700;
+      border-radius: 999px; padding: 2px 8px; vertical-align: middle;
+      background: #eee8e0; color: var(--ink);
+    }
+    .pill.warn { background: #f3e3c4; color: var(--warn); }
+    .pill.danger { background: #f3d6d6; color: var(--danger); }
+    .pill.ok { background: #d8eee3; color: var(--ok); }
+    .pill.accent { background: #f0dbe0; color: var(--burgundy); }
+    .run h3 { margin: 0 0 4px; font-size: 1rem; }
+    .elapsed { font-variant-numeric: tabular-nums; font-size: 1.4rem; font-weight: 700; color: var(--burgundy); margin: 6px 0 2px; }
+    .meta { color: var(--muted); font-size: .85rem; }
+    .note { margin: 6px 0 0; font-size: .88rem; }
+    .list { display: flex; flex-direction: column; gap: 10px; }
+    .row2 { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+    .bar { height: 8px; background: #eee8e0; border-radius: 99px; overflow: hidden; margin-top: 8px; }
+    .bar > span { display: block; height: 100%; background: var(--burgundy); border-radius: 99px; }
+    .bar.danger > span { background: var(--danger); }
+    .bar.warn > span { background: var(--warn); }
+    .bar.ok > span { background: var(--ok); }
+    a { color: var(--burgundy); }
+    .links a { display: block; padding: 10px 0; border-bottom: 1px solid var(--line); text-decoration: none; font-weight: 600; }
+    .links a:last-child { border-bottom: 0; }
+    .closed { list-style: none; margin: 0; padding: 0; }
+    .closed li { padding: 6px 0 6px 0; }
+    .closed li::before { content: "✓ "; color: var(--ok); font-weight: 700; }
+    .err { background: #f3d6d6; color: var(--danger); padding: 10px 14px; border-radius: 12px; margin: 0 0 1rem; }
+    footer { color: var(--muted); font-size: .8rem; text-align: center; padding: 8px 16px 0; }
+  </style>
+</head>
+<body>
+  <header class="app">
+    <div class="row">
+      <img class="logo" src="apple-touch-icon.png" alt="">
+      <div>
+        <h1>חברותא — סטטוס</h1>
+        <p class="sub" id="updated">טוען…</p>
+      </div>
+      <button type="button" id="reload" aria-label="רענון">רענון</button>
+    </div>
+  </header>
+  <main>
+    <div id="error" class="err" hidden></div>
+    <div class="metrics" id="metrics"></div>
+    <section>
+      <h2>רץ עכשיו</h2>
+      <div class="list" id="running"></div>
+    </section>
+    <section>
+      <h2>נתיבים שאינם רצים</h2>
+      <div class="list" id="stopped"></div>
+    </section>
+    <section>
+      <h2>מכסות ובלם 70%</h2>
+      <p class="caption" id="quotaCaption"></p>
+      <div class="list" id="quota"></div>
+    </section>
+    <section>
+      <h2>שלבי המשך</h2>
+      <div class="list" id="next"></div>
+    </section>
+    <section>
+      <h2>משימות פתוחות</h2>
+      <p class="caption" id="tasksCaption"></p>
+      <div class="list" id="tasks"></div>
+    </section>
+    <section>
+      <h2>מחכה להחלטה</h2>
+      <div class="list" id="decisions"></div>
+    </section>
+    <section>
+      <h2>מה בוצע</h2>
+      <div class="list" id="donePrs"></div>
+      <div class="list" id="doneNotes" style="margin-top:10px"></div>
+      <ul class="closed" id="closedTasks"></ul>
+    </section>
+    <section>
+      <h2>בדיקות אוטומטיות</h2>
+      <p class="caption">זמני הריצה הבאה לפי שעון ישראל, נכון לצילום המצב.</p>
+      <div class="list" id="routines"></div>
+    </section>
+    <section>
+      <h2>קישורים</h2>
+      <div class="links" id="links"></div>
+    </section>
+  </main>
+  <footer>עמוד ציבורי של מצב הפרויקט. זמני הריצה מתקדמים בחי; שאר הנתונים מתעדכנים ברענון האוטומטי.</footer>
+  <script>
+    const TONE = { danger: "danger", warn: "warn", warning: "warn", ok: "ok", success: "ok", accent: "accent", neutral: "" };
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c]));
+    }
+    function fmt(ms) {
+      const s = Math.max(0, Math.floor(ms / 1000));
+      const d = Math.floor(s / 86400);
+      const h = Math.floor((s % 86400) / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const sec = s % 60;
+      const p = n => (n < 10 ? "0" : "") + n;
+      return (d > 0 ? d + " ימים " : "") + p(h) + ":" + p(m) + ":" + p(sec);
+    }
+    function pill(state, tone) {
+      const t = TONE[tone] || "";
+      return '<span class="pill ' + t + '">' + esc(state) + "</span>";
+    }
+    let data = null;
+    function render(d) {
+      data = d;
+      document.getElementById("updated").textContent = "עודכן " + (d.updatedLabel || d.updatedAt || "");
+      const metrics = document.getElementById("metrics");
+      metrics.innerHTML = (d.metrics || []).map(m => {
+        const t = TONE[m.tone] || "";
+        return '<div class="metric ' + t + '"><div class="v">' + esc(m.value) + '</div><div class="l">' + esc(m.label) + '</div><div class="d">' + esc(m.detail || "") + "</div></div>";
+      }).join("");
+      document.getElementById("running").innerHTML = (d.running || []).map(r =>
+        '<article class="card run">' +
+          "<h3>" + esc(r.name) + "</h3>" +
+          '<div class="elapsed" data-start="' + esc(r.startIso) + '">—</div>' +
+          '<div class="meta">' + esc(r.startLabel || "") + (r.where ? " · " + esc(r.where) : "") + "</div>" +
+          '<div class="note"><strong>' + esc(r.progress || "") + "</strong></div>" +
+          (r.note ? '<div class="note">' + esc(r.note) + "</div>" : "") +
+        "</article>"
+      ).join("");
+      document.getElementById("stopped").innerHTML = (d.stopped || []).map(s =>
+        '<article class="card"><div class="row2"><strong>' + esc(s.name) + "</strong>" + pill(s.state, s.state === "הסתיים" ? "ok" : "warn") + "</div>" +
+        '<div class="meta">' + esc(s.since || "") + "</div>" +
+        '<div class="note">' + esc(s.why || "") + "</div></article>"
+      ).join("");
+      document.getElementById("quotaCaption").textContent = d.quotaCaption || "";
+      document.getElementById("quota").innerHTML = (d.quota || []).map(q => {
+        const t = TONE[q.tone] || "neutral";
+        const n = typeof q.usedNum === "number" ? Math.max(0, Math.min(100, q.usedNum)) : null;
+        return '<article class="card"><div class="row2"><strong>' + esc(q.lane) + "</strong><span>" + esc(q.used) + "</span></div>" +
+          (n !== null ? '<div class="bar ' + t + '"><span style="width:' + n + '%"></span></div>' : "") +
+          '<div class="meta">איפוס: ' + esc(q.reset) + " · " + esc(q.brake) + " · גיל הנתון: " + esc(q.age) + "</div></article>";
+      }).join("");
+      document.getElementById("next").innerHTML = (d.next || []).map(n =>
+        '<article class="card"><strong>' + esc(n.step) + "</strong><div class=\"note\">" + esc(n.detail) + "</div><div class=\"meta\">" + esc(n.trigger) + "</div></article>"
+      ).join("");
+      document.getElementById("tasksCaption").textContent = d.tasksCaption || "";
+      document.getElementById("tasks").innerHTML = (d.tasks || []).map(t =>
+        '<article class="card"><div class="row2"><strong>' + esc(t.title) + "</strong>" + pill(t.state, t.tone) + "</div><div class=\"note\">" + esc(t.latest) + "</div></article>"
+      ).join("");
+      document.getElementById("decisions").innerHTML = (d.decisions || []).map(x =>
+        '<article class="card"><div class="row2"><strong>' + esc(x.item) + "</strong>" + pill(x.state, x.tone) + "</div><div class=\"note\">" + esc(x.detail) + "</div></article>"
+      ).join("");
+      document.getElementById("donePrs").innerHTML = (d.donePrs || []).map(p =>
+        '<article class="card"><div class="row2"><strong>#' + esc(p.n) + " · " + esc(p.title) + "</strong><span class=\"meta\">" + esc(p.when) + "</span></div><div class=\"meta\">" + esc(p.kind) + "</div></article>"
+      ).join("");
+      document.getElementById("doneNotes").innerHTML = (d.doneNotes || []).map(n =>
+        '<article class="card"><div class="meta">' + esc(n.label) + "</div><div>" + esc(n.value) + "</div></article>"
+      ).join("");
+      document.getElementById("closedTasks").innerHTML = (d.closedTasks || []).map(t => "<li>" + esc(t) + "</li>").join("");
+      document.getElementById("routines").innerHTML = (d.routines || []).map(r =>
+        '<article class="card"><div class="row2"><strong>' + esc(r.name) + "</strong><span>" + esc(r.next) + "</span></div><div class=\"meta\">" + esc(r.cadence) + "</div></article>"
+      ).join("");
+      document.getElementById("links").innerHTML = (d.links || []).map(l =>
+        '<a href="' + esc(l.href) + '" rel="noopener" target="_blank">' + esc(l.title) + "</a>"
+      ).join("");
+      tick();
+    }
+    function tick() {
+      const now = Date.now();
+      document.querySelectorAll("[data-start]").forEach(el => {
+        const t = Date.parse(el.getAttribute("data-start"));
+        el.textContent = isNaN(t) ? "—" : fmt(now - t);
+      });
+    }
+    async function load() {
+      const btn = document.getElementById("reload");
+      const err = document.getElementById("error");
+      btn.disabled = true;
+      try {
+        const res = await fetch("status.json?t=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        render(await res.json());
+        err.hidden = true;
+      } catch (e) {
+        err.hidden = false;
+        err.textContent = "לא הצלחתי לרענן את הנתונים. מוצג המידע האחרון שנטען, אם יש.";
+      } finally {
+        btn.disabled = false;
+      }
+    }
+    document.getElementById("reload").addEventListener("click", load);
+    setInterval(tick, 1000);
+    setInterval(load, 60 * 1000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+    load();
+  </script>
+</body>
+</html>
